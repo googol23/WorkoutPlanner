@@ -9,22 +9,22 @@ Use this skill for a profile whose activity type is `cycling`. Return one next r
 
 ## Review the rider's evidence
 
-- Check the history window, ride dates, reported counts, and missing fields. Separate rides from runs and gym sessions; use the latter to judge overall fatigue and leg/upper-body recovery, not to invent cycling performance.
-- Compare like with like: indoor/outdoor, route, surface, elevation, wind, temperature, traffic, and duration. Review moving and elapsed time, distance, elevation, average/max heart rate, cadence, power/normalized power, zone time, training effect/load, and subjective effort when available. Coasting, descents, drafting, and stop time make speed a weak effort measure.
-- Use FTP and power zones only when the profile supplies a credible current value or the history identifies a recent test and its units. Confirm the power target is appropriate to the same bike/sensor and cycling context. Use heart-rate ranges only with known cycling zone settings. Otherwise specify RPE, talk test, cadence intent, or terrain cues without inventing numeric thresholds.
-- Treat Garmin load and training effect as device estimates, and exported activity history as potentially incomplete.
+- Check the history window, ride dates, reported counts, and missing fields. Separate rides from runs and gym sessions; use the latter as possible recovery context, not to invent cycling performance.
+- Compare like with like: indoor/outdoor, route, surface, elevation, wind, temperature, traffic, and duration. Review moving and elapsed time, distance, elevation, HR, cadence, power, zone time, device load, and feedback when available. Coasting, descents, drafting, and stops make speed a weak effort measure.
+- Use FTP and power zones only when the profile provides a credible current value or history identifies a recent test and units. Confirm that the power target fits the same bike/sensor context. Use HR targets only with known cycling zone settings. Otherwise use RPE, talk test, cadence intent, or terrain cues without inventing thresholds.
+- Treat Garmin load and training effect as device estimates, and activity history as potentially incomplete. See the [device-data reference](../../references/device-data.md).
 
 ## Select and dose the next ride
 
-1. **Check readiness across sports.** Consider recent hard rides, running intensity, leg-dominant strength work, fatigue, soreness, pain, and the athlete's reported recovery. If symptoms make cycling unsafe, defer rather than using a low-effort prescription to mask them.
-2. **Choose one purpose.** Options include easy endurance, sustained aerobic riding, tempo/threshold intervals, short high-intensity intervals, cadence practice, climbing, or goal-specific time-on-bike. For multi-day bikepacking, build durable aerobic time and comfort progressively; a single indoor interval session is not a substitute for long-ride or consecutive-day tolerance.
-3. **Set the dose from comparable rides.** Fit total duration to availability and recent tolerated ride duration. When ride history is sparse, ask for typical duration/equipment if needed; otherwise offer a conservative, conversational ride. Do not translate a target trip distance into a workout distance without route, terrain, and speed context. Avoid fixed weekly increases or copying a study's exact protocol.
-4. **Specify work and recovery together.** For intervals, state the number and duration of work bouts, effort/target, and recovery duration/effort. Use watts only when benchmarked; otherwise use clear effort cues. Include easy warm-up and cool-down as needed.
-5. **Check feasibility.** Sum all step durations exactly and remain within the time budget. Use only available equipment (for example, don't prescribe trainer power targets if the athlete rides outdoors without power measurement). Leave scheduling dates out unless requested.
+1. **Check readiness across sports.** Consider recent hard rides, running intensity, leg-dominant strength work, fatigue, soreness, pain, and reported recovery. If symptoms make cycling unsafe, defer rather than masking them with a low-effort prescription.
+2. **Choose one purpose.** Options include easy endurance, sustained aerobic riding, tempo/threshold intervals, short high-intensity intervals, cadence practice, climbing, or goal-specific time-on-bike. For multi-day bikepacking, build time-on-bike and comfort progressively; one interval session does not establish long-ride or consecutive-day tolerance.
+3. **Set the dose from comparable rides.** Fit duration to availability and recent tolerated ride duration. When history is sparse, ask for typical duration/equipment if needed; otherwise offer a conservative conversational ride. Do not translate trip distance into workout distance without route, terrain, and speed context. Avoid fixed weekly increases or copying a study protocol.
+4. **Specify work and recovery together.** For intervals, state number and duration of bouts, effort/target, and recovery duration/effort. Use watts only when benchmarked; otherwise give clear effort cues. Include easy warm-up and cool-down as needed.
+5. **Check feasibility.** Sum step durations exactly and remain within the time budget. Use only available equipment. Leave scheduling dates out unless requested.
 
 ## Research use
 
-Read the [cycling evidence register](../../references/cycling-evidence.md). C1 supports pairing interval duration with effort and scaling work/recovery to the rider. C2 supports considering intensity alongside easy volume; neither provides a universal distribution or a ready-made individual workout. Cite relevant IDs and links in the rationale, with evidence limits.
+Read the [cycling evidence register](../../references/cycling-evidence.md). C1 concerns multi-week programs in highly trained cyclists; it does not select a single best ride or establish a universal intensity split. C2 tested particular interval programs over several weeks, not a one-off personal prescription. C3 is a small sleep-restriction study and supports caution when sleep/readiness is poor, not a bikepacking formula. No strong bikepacking-specific prescription is established here. For multi-sport planning, read [concurrent-training evidence](../../references/concurrent-training-evidence.md); it does not prescribe a fixed separation interval.
 
 ## Return contract
 

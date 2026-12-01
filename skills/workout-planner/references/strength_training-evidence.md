@@ -1,7 +1,11 @@
-# Gym strength training evidence register
+# Gym strength training evidence
 
-| Source | Population and limits | Planning use |
+Use these sources to inform exercise and dose choices. Their results describe adaptations over repeated training in studied groups; they do not identify a uniquely correct next workout for an individual.
+
+| ID and source | What it studied and limits | Appropriate planning use |
 | --- | --- | --- |
-| S1. Currier et al. (2026), [ACSM position stand on resistance training prescription](https://doi.org/10.1249/MSS.0000000000003897) | Overview of reviews in healthy adults, with varied programs and training experience. The synthesis concerns adaptations across repeated training. | Match loading, volume and exercise choice to the athlete's goal and equipment. Consider heavier loads for strength and accumulated work for hypertrophy when history supports them. |
-| S2. Currier et al. (2023), [Resistance training prescription network meta-analysis](https://pubmed.ncbi.nlm.nih.gov/37414459/) | Randomized trials in healthy adults comparing combinations of load, sets and weekly frequency. Protocol rankings are group estimates. | Use goal-specific load and set choices informed by prior performance. Avoid treating the highest-ranked protocol as a requirement for every session. |
-| S3. Grgic et al. (2022), [Repetition failure versus non-failure review](https://doi.org/10.1016/j.jshs.2021.01.007) | Meta-analysis of strength and hypertrophy outcomes, primarily in young adults and with varied protocols. | Failure is optional. Use a repeatable submaximal effort cue and adjust based on recent recovery and performance. |
+| S1. Currier et al. (2026), [ACSM position stand on resistance training prescription](https://doi.org/10.1249/MSS.0000000000003897) | Overview of 137 systematic reviews, covering more than 30,000 healthy adults and programs lasting 6–52 weeks. Higher loads favored strength; greater weekly volume supported hypertrophy. | Match loading and accumulated volume to the stated goal and credible training history. Do not translate multi-week findings into mandatory sets for this session. |
+| S2. Currier et al. (2023), [Resistance-training prescription network meta-analysis](https://doi.org/10.1136/bjsports-2023-106807) | Network meta-analysis of 178 studies and 5,097 participants. Prescription rankings are group estimates; many approaches improved outcomes. | Use load, sets, and frequency as adjustable tools. Do not treat a ranked protocol as a requirement or infer a one-rep max from sparse activity records. |
+| S3. Grgic et al. (2022), [Repetition failure versus non-failure training](https://doi.org/10.1016/j.jshs.2021.01.007) | Meta-analysis with varied protocols, outcomes, and predominantly young-adult samples. | Failure is not necessary for strength or hypertrophy gains. Prefer a repeatable, submaximal effort cue; treat RIR as an estimate, especially for less experienced lifters. |
+
+For mixed endurance and strength programs, use [concurrent-training evidence](concurrent-training-evidence.md). Wearable estimates are not equivalent to exercise-level strength records; see [device data](device-data.md).
