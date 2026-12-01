@@ -17,7 +17,7 @@ Read the matching activity skill, evidence register, and output contract before 
 | `cycling` | [Cycling](subskills/cycling/SKILL.md) | [Cycling evidence](references/cycling-evidence.md) | [Cycling JSON contract](references/cycling-output.md) |
 | `strength_training` | [Strength training](subskills/strength_training/SKILL.md) | [Strength evidence](references/strength_training-evidence.md) | [Strength JSON contract](references/strength_training-output.md) |
 
-Shared evidence: [Concurrent training](references/concurrent-training-evidence.md) and [Device data](references/device-data.md).
+Shared evidence: [Concurrent training](references/concurrent-training-evidence.md) and [Device data](references/device-data.md). High-level source links and official PDFs are in the [strongest-evidence index](references/strongest-evidence.md).
 
 Only these activity types are supported. If an input profile names another sport, do not silently substitute one. Explain the current coverage and request a supported target.
 

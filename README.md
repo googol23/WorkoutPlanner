@@ -123,8 +123,7 @@ After completing a workout and syncing your watch, repeat step 4.
 | [Gym strength](docs/activities/strength_training.md) | Catalog exercises, sets, reps, rests and optional loads |
 | [Bouldering](docs/activities/bouldering.md) | Activity export only |
 
-See the [workflow reference](docs/workflow.md) for input formats, private
-outputs, debugging, and upload limits. The single-profile commands
+See the [evidence paper index](skills/workout-planner/references/strongest-evidence.md) for high-level research sources and official full-text/PDF links. The [workflow reference](docs/workflow.md) covers input formats, private outputs, debugging, and upload limits. The single-profile commands
 `build_planning_input.py` and `generate_next_workout.py` remain available.
 On other platforms, install Python dependencies in an environment with
 `python -m pip install -r requirements.txt` and install Codex separately.
