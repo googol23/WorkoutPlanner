@@ -183,4 +183,13 @@ Run it from the project root after saving your Personal API key:
 The output reports each response shape or marks the endpoint as empty/not
 found. Training Readiness and Training Status are not included because they
 are not listed as supported operations in Garmin's published Personal API
-reference. This diagnostic does not change activity exports or generate plans. Normal\nPersonal API activity sync also adds a compact top-level `recovery_context`\nfor the latest 14 calendar days. It keeps sleep duration and score, HRV\nnightly/weekly averages and status, daily Body Battery charge/drain, and\nsummary stress level/durations. The raw daily responses, sleep insights,\nrespiration fields and Body Battery time series are not put in the export or\nprompt. The weekly prompt filters this context to its lookback window and\nlabels missing or unavailable endpoints; it does not represent it as Garmin\nTraining Readiness or Training Status.
+reference. This diagnostic does not change activity exports or generate plans.
+
+Normal Personal API activity sync also adds a compact top-level `recovery_context`
+for the latest 14 calendar days. It keeps sleep duration and score, HRV
+nightly/weekly averages and status, daily Body Battery charge/drain, and
+summary stress level/durations. The raw daily responses, sleep insights,
+respiration fields and Body Battery time series are not put in the export or
+prompt. The weekly prompt filters this context to its lookback window and
+labels missing or unavailable endpoints; it does not represent it as Garmin
+Training Readiness or Training Status.
