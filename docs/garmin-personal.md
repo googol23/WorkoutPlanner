@@ -160,3 +160,27 @@ The live acceptance run previewed three creations and zero retirements.
 Publishing the saved batch created the running, cycling and strength
 templates. Repeating publication of that same directory reported the batch
 as already published.
+
+
+### Inspect documented recovery endpoints
+
+The Garmin Personal API's documented operations include recent sleep summaries,
+HRV summaries, Body Battery reports and daily stress. This diagnostic reads
+those four endpoints over at most 14 days and prints **field names and JSON
+types only**. It does not print or save metric values, identifiers or credentials.
+It helps verify which fields Garmin returns for your account before those
+fields are added to the workout prompt.
+
+Run it from the project root after saving your Personal API key:
+
+```bash
+(
+  unset HTTP_PROXY HTTPS_PROXY ALL_PROXY FTP_PROXY http_proxy https_proxy all_proxy ftp_proxy
+  .venv/bin/python -m workoutplanner.garmin.recovery --days 14
+)
+```
+
+The output reports each response shape or marks the endpoint as empty/not
+found. Training Readiness and Training Status are not included because they
+are not listed as supported operations in Garmin's published Personal API
+reference. This diagnostic does not change activity exports or generate plans.
