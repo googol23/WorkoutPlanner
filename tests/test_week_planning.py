@@ -38,6 +38,20 @@ class WeekPlanningTests(unittest.TestCase):
         }
 
     def test_one_prompt_contains_all_recent_types_and_profiles(self):
+        self.export["recovery_context"] = {
+            "source": "garmin_personal_api",
+            "date_range": {"start_date": "2026-11-13", "end_date": "2026-11-26"},
+            "coverage": {"sleep": "available", "hrv": "available",
+                         "body_battery": "available", "stress": "available"},
+            "days": [{
+                "date": "2026-11-24",
+                "sleep": {"sleep_seconds": 24000, "sleep_score": 77},
+                "hrv": {"last_night_avg_ms": 45, "status": "BALANCED"},
+                "body_battery": {"charged": 54, "drained": 31},
+                "stress": {"overall_stress_level": 22},
+                "unrecognized_private_field": "must not reach prompt",
+            }],
+        }
         prompt = week.build_week_prompt(self.export, self.profiles, self.day, 14)
         data = json.loads(prompt.split("# Input data\n", 1)[1])
         self.assertEqual(data["profiles"], self.profiles)
@@ -49,6 +63,10 @@ class WeekPlanningTests(unittest.TestCase):
         self.assertNotIn("activity_id", prompt)
         self.assertLessEqual(len(prompt.encode("utf-8")), week.MAX_PROMPT_BYTES)
         self.assertIn("gym", data["garmin_exercise_catalog_by_profile"])
+        context = data["shared_garmin_recovery_context"]
+        self.assertEqual(context["days"][0]["sleep"]["sleep_score"], 77)
+        self.assertEqual(context["days"][0]["hrv"]["last_night_avg_ms"], 45)
+        self.assertNotIn("unrecognized_private_field", prompt)
 
     def test_cli_saves_one_plan_per_profile_after_one_model_call(self):
         with tempfile.TemporaryDirectory() as folder:

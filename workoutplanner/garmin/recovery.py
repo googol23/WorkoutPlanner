@@ -1,12 +1,9 @@
-"""Inspect documented Garmin recovery endpoints without printing metric values.
-
-This local diagnostic reveals response field names and JSON types only. It
-does not save or print Garmin response values, credentials, or identifiers.
-"""
+"""Read and compact documented Garmin recovery data for local workout planning."""
 
 import argparse
 from datetime import date, timedelta
 import json
+import math
 import re
 import sys
 from urllib.parse import urlencode
@@ -22,6 +19,17 @@ SENSITIVE_FIELD = re.compile(
     r"(^|[^a-z])(lat|lon|lng|id|name|token|key|profile)([^a-z]|$)",
     re.IGNORECASE,
 )
+RECOVERY_FIELDS = {
+    "sleep": ("sleep_seconds", "deep_sleep_seconds", "light_sleep_seconds",
+              "rem_sleep_seconds", "awake_sleep_seconds", "nap_seconds",
+              "average_sleep_stress", "sleep_score", "sleep_score_qualifier"),
+    "hrv": ("last_night_avg_ms", "weekly_avg_ms", "status",
+            "baseline_balanced_low_ms", "baseline_balanced_upper_ms",
+            "baseline_low_upper_ms"),
+    "body_battery": ("charged", "drained"),
+    "stress": ("overall_stress_level", "low_stress_seconds",
+               "medium_stress_seconds", "high_stress_seconds", "rest_stress_seconds"),
+}
 
 
 def _date(value):
@@ -34,13 +42,13 @@ def _date(value):
 
 
 def endpoint_paths(start_date, end_date):
-    """Return only the Garmin Personal API documented reads used by this probe."""
+    """Return only the Garmin Personal API documented reads used by the sync."""
     start = _date(start_date)
     end = _date(end_date)
     if start > end:
         raise ValueError("Start date must be on or before end date.")
     if (end - start).days >= 14:
-        raise ValueError("Recovery inspection is limited to 14 calendar days.")
+        raise ValueError("Recovery sync is limited to 14 calendar days.")
 
     start_text, end_text = start.isoformat(), end.isoformat()
     query = urlencode({"startDate": start_text, "endDate": end_text})
@@ -49,6 +57,205 @@ def endpoint_paths(start_date, end_date):
         "hrv": f"/hrv-service/hrv/daily/{start_text}/{end_text}",
         "body_battery": "/wellness-service/wellness/bodyBattery/reports/daily?" + query,
         "stress": f"/usersummary-service/stats/stress/daily/{start_text}/{end_text}",
+    }
+
+
+def _number(source, key):
+    value = source.get(key) if isinstance(source, dict) else None
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+        return value
+    return None
+
+
+def _label(source, key):
+    value = source.get(key) if isinstance(source, dict) else None
+    if isinstance(value, str) and len(value) <= 48 and re.fullmatch(r"[A-Za-z0-9 _-]+", value):
+        return value
+    return None
+
+
+def _put_number(target, output_key, source, source_key):
+    value = _number(source, source_key)
+    if value is not None:
+        target[output_key] = value
+
+
+def _record_date(row, name):
+    key = "date" if name == "body_battery" else "calendarDate"
+    value = row.get(key) if isinstance(row, dict) else None
+    if not isinstance(value, str):
+        return None
+    try:
+        return date.fromisoformat(value[:10])
+    except ValueError:
+        return None
+
+
+def _rows(name, payload):
+    if name == "hrv":
+        if not isinstance(payload, dict) or not isinstance(payload.get("hrvSummaries"), list):
+            return None
+        return payload["hrvSummaries"]
+    if not isinstance(payload, list):
+        return None
+    return payload
+
+
+def normalize_recovery_payloads(payloads, start_date, end_date):
+    """Map Garmin response samples to a small, identity-free daily schema."""
+    start, end = _date(start_date), _date(end_date)
+    endpoint_paths(start, end)
+    days = {}
+    coverage = {}
+
+    for name in RECOVERY_FIELDS:
+        payload = payloads.get(name)
+        if payload is None:
+            coverage[name] = "unavailable"
+            continue
+        rows = _rows(name, payload)
+        if rows is None:
+            coverage[name] = "unrecognized_response"
+            continue
+        coverage[name] = "available"
+        for row in rows:
+            day = _record_date(row, name)
+            if day is None or not start <= day <= end:
+                continue
+            selected = {}
+            if name == "sleep":
+                for out_key, in_key in (
+                    ("sleep_seconds", "sleepTimeSeconds"),
+                    ("deep_sleep_seconds", "deepSleepSeconds"),
+                    ("light_sleep_seconds", "lightSleepSeconds"),
+                    ("rem_sleep_seconds", "remSleepSeconds"),
+                    ("awake_sleep_seconds", "awakeSleepSeconds"),
+                    ("nap_seconds", "napTimeSeconds"),
+                    ("average_sleep_stress", "avgSleepStress"),
+                ):
+                    _put_number(selected, out_key, row, in_key)
+                scores = row.get("sleepScores")
+                overall = scores.get("overall") if isinstance(scores, dict) else None
+                _put_number(selected, "sleep_score", overall, "value")
+                qualifier = _label(overall, "qualifierKey")
+                if qualifier is not None:
+                    selected["sleep_score_qualifier"] = qualifier
+            elif name == "hrv":
+                for out_key, in_key in (
+                    ("last_night_avg_ms", "lastNightAvg"),
+                    ("weekly_avg_ms", "weeklyAvg"),
+                ):
+                    _put_number(selected, out_key, row, in_key)
+                status = _label(row, "status")
+                if status is not None:
+                    selected["status"] = status
+                baseline = row.get("baseline")
+                if isinstance(baseline, dict):
+                    for out_key, in_key in (
+                        ("baseline_balanced_low_ms", "balancedLow"),
+                        ("baseline_balanced_upper_ms", "balancedUpper"),
+                        ("baseline_low_upper_ms", "lowUpper"),
+                    ):
+                        _put_number(selected, out_key, baseline, in_key)
+            elif name == "body_battery":
+                _put_number(selected, "charged", row, "charged")
+                _put_number(selected, "drained", row, "drained")
+            else:
+                values = row.get("values")
+                for out_key, in_key in (
+                    ("overall_stress_level", "overallStressLevel"),
+                    ("low_stress_seconds", "lowStressDuration"),
+                    ("medium_stress_seconds", "mediumStressDuration"),
+                    ("high_stress_seconds", "highStressDuration"),
+                    ("rest_stress_seconds", "restStressDuration"),
+                ):
+                    _put_number(selected, out_key, values, in_key)
+            if selected:
+                days.setdefault(day.isoformat(), {})[name] = selected
+
+    return {
+        "source": "garmin_personal_api",
+        "date_range": {"start_date": start.isoformat(), "end_date": end.isoformat()},
+        "coverage": coverage,
+        "days": [{"date": day, **values} for day, values in sorted(days.items())],
+    }
+
+
+def fetch_recovery_context(authorization, start_date, end_date):
+    """Fetch the documented daily recovery endpoints and return compact data."""
+    paths = endpoint_paths(start_date, end_date)
+    payloads = {}
+    request_failed = set()
+    for name, path in paths.items():
+        try:
+            raw = personal.request(
+                "GET", path, authorization, optional=True, limit=MAX_RESPONSE_BYTES,
+            )
+        except (OSError, RuntimeError):
+            payloads[name] = None
+            request_failed.add(name)
+            continue
+        if not raw:
+            payloads[name] = None
+            continue
+        try:
+            payloads[name] = json.loads(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            payloads[name] = "invalid_json"
+    result = normalize_recovery_payloads(payloads, start_date, end_date)
+    for name in request_failed:
+        result["coverage"][name] = "request_failed"
+    return result
+
+
+def compact_recovery_context(context, start_date, end_date):
+    """Allowlist recent recovery fields before adding the context to an LLM prompt."""
+    start, end = _date(start_date), _date(end_date)
+    if not isinstance(context, dict):
+        return {"availability": "not_synced", "days": []}
+
+    coverage_in = context.get("coverage")
+    coverage = {
+        name: (coverage_in.get(name) if isinstance(coverage_in, dict)
+               and coverage_in.get(name) in ("available", "unavailable", "unrecognized_response", "request_failed")
+               else "unavailable")
+        for name in RECOVERY_FIELDS
+    }
+    daily = []
+    for row in context.get("days", []):
+        if not isinstance(row, dict):
+            continue
+        try:
+            day = date.fromisoformat(row.get("date", ""))
+        except (TypeError, ValueError):
+            continue
+        if not start <= day <= end:
+            continue
+        clean = {"date": day.isoformat()}
+        for name, fields in RECOVERY_FIELDS.items():
+            source = row.get(name)
+            if not isinstance(source, dict):
+                continue
+            selected = {}
+            for key in fields:
+                if key == "status" or key == "sleep_score_qualifier":
+                    value = source.get(key)
+                    if isinstance(value, str) and len(value) <= 48 and re.fullmatch(r"[A-Za-z0-9 _-]+", value):
+                        selected[key] = value
+                else:
+                    value = source.get(key)
+                    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+                        selected[key] = value
+            if selected:
+                clean[name] = selected
+        if len(clean) > 1:
+            daily.append(clean)
+    return {
+        "availability": "available" if daily else "no_recent_data",
+        "source": "garmin_personal_api",
+        "date_range": {"start_date": start.isoformat(), "end_date": end.isoformat()},
+        "coverage": coverage,
+        "days": daily,
     }
 
 

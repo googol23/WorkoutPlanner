@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 
 from workoutplanner.garmin import personal
 from workoutplanner.garmin.endurance import planner_sections
+from workoutplanner.garmin.recovery import fetch_recovery_context
 
 
 class PersonalReader:
@@ -51,6 +52,9 @@ class PersonalReader:
     def endurance_sections(self, activity_id):
         messages = personal.read_fit_messages(activity_id, self._authorization, optional=True)
         return planner_sections(messages)
+
+    def get_recovery_context(self, start_date, end_date):
+        return fetch_recovery_context(self._authorization, start_date, end_date)
 
     def get_activity_exercise_sets(self, activity_id):
         records = personal.read_fit_sets(activity_id, self._authorization, optional=True)

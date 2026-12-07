@@ -172,6 +172,15 @@ def summarize_activity(activity):
     feedback = select_scalars(activity.get("subjective_feedback"), FEEDBACK_FIELDS)
     if feedback:
         result["subjective_feedback"] = feedback
+    unavailable = activity.get("unavailable_fields")
+    if isinstance(unavailable, list):
+        notes = [
+            value.strip()[:120] for value in unavailable[:12]
+            if isinstance(value, str) and value.strip()
+            and all(char.isalnum() or char in " _.-" for char in value.strip())
+        ]
+        if notes:
+            result["unavailable_fields"] = notes
     return result
 
 

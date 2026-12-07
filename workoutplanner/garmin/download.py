@@ -5,7 +5,7 @@ import argparse
 import json
 import re
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from workoutplanner.chatgpt.history import SPORT_TYPE_KEYS
@@ -279,6 +279,11 @@ def main(argv=None):
         if not listings:
             description = "activities" if args.activity_type == "all" else f"{args.activity_type} activities"
             raise RuntimeError(f"No completed {description} found")
+        recovery_context = None
+        if isinstance(api, PersonalReader):
+            recovery_end = date.today()
+            recovery_start = recovery_end - timedelta(days=13)
+            recovery_context = api.get_recovery_context(recovery_start, recovery_end)
         feedback = feedback_from_args(args)
         result = {
             "schema_version": "1.0",
@@ -288,6 +293,8 @@ def main(argv=None):
                 for item in listings
             ],
         }
+        if recovery_context is not None:
+            result["recovery_context"] = recovery_context
         output = Path(args.output or f"{args.activity_type}_activities.json")
         write_private(output, json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
         print(f"Exported {len(result['activities'])} activity record(s) to {output}")

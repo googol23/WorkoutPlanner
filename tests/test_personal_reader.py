@@ -27,11 +27,14 @@ class PersonalReaderTests(unittest.TestCase):
         reference = [{"set_type": "rest"}, {"set_type": "active", "repetitions": 12, "weight": 0}]
         with tempfile.TemporaryDirectory() as folder, patch.object(personal, "request", side_effect=[
                 json.dumps([listing]), json.dumps({"activityId": 42})]), patch.object(
-                personal, "read_fit_sets", return_value=reference):
+                personal, "read_fit_sets", return_value=reference), patch.object(
+                PersonalReader, "get_recovery_context", return_value={"source": "fixture"}):
             output = Path(folder) / "history.json"
             self.assertEqual(download.main(["--source", "personal", "--activity-type", "all",
                 "--time-range", "2026-01-01..2026-01-14", "--output", str(output)]), 0)
-            row = summarize_activity(json.loads(output.read_text())["activities"][0])
+            export = json.loads(output.read_text())
+            self.assertEqual(export["recovery_context"], {"source": "fixture"})
+            row = summarize_activity(export["activities"][0])
         self.assertEqual(row["activity_type"], "strength_training")
         self.assertEqual(row["first_exercise_sets"][1], {
             "setType": "ACTIVE", "repetitionCount": 12, "load": 0, "loadUnit": "kg"})
