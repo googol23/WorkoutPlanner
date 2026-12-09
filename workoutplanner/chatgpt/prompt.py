@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -63,18 +64,46 @@ EVIDENCE_REFERENCES = {
 }
 
 
-def load_skill_instructions(sports):
-    """Build a compact execution brief while retaining sourced evidence and exact output contracts."""
-    instructions = [COORDINATION_GUIDANCE]
-    instructions.extend(
-        (SKILL_DIR / reference).read_text(encoding="utf-8").strip()
-        for reference in SHARED_REFERENCES
+SOURCE_ROW = re.compile(r"^\|\s*([A-Z]\d+)\.\s+.*?\[([^\]]+)\]\((https?://[^)]+)\)")
+
+
+def evidence_register_link(reference):
+    """Link the full local register and embed only its compact source citation index."""
+    path = SKILL_DIR / reference
+    citations = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = SOURCE_ROW.match(line)
+        if match:
+            source_id, title, source_url = match.groups()
+            citations.append(f"{source_id} [{title}]({source_url})")
+    if not citations:
+        raise ValueError(f"No citation rows found in evidence register {path.name}")
+
+    display = path.stem.replace("-", " ")
+    title = f"{display} register" if display.endswith("evidence") else f"{display} evidence register"
+    url = "https://github.com/googol23/WorkoutPlanner/blob/master/skills/workout-planner/" + reference
+    return (
+        f"Full {title} (study populations, limits and planning use): "
+        f"[{path.name}]({url})\n"
+        "Compact source citation index: " + "; ".join(citations)
     )
+
+
+def load_skill_instructions(sports):
+    """Build a small execution brief with links to the full research registers."""
+    instructions = [
+        COORDINATION_GUIDANCE,
+        ("The linked project registers contain full study populations, limitations and "
+         "planning notes. This prompt includes only their source IDs, titles and direct "
+         "paper URLs. Use the embedded sport rules for planning; do not invent study "
+         "methods, populations or effect sizes."),
+    ]
+    instructions.extend(evidence_register_link(reference) for reference in SHARED_REFERENCES)
     for sport in SPORTS:
         if sport in sports:
             instructions.extend((
                 SPORT_GUIDANCE[sport],
-                (SKILL_DIR / EVIDENCE_REFERENCES[sport]).read_text(encoding="utf-8").strip(),
+                evidence_register_link(EVIDENCE_REFERENCES[sport]),
                 (SKILL_DIR / OUTPUT_REFERENCES[sport]).read_text(encoding="utf-8").strip(),
             ))
     return instructions
