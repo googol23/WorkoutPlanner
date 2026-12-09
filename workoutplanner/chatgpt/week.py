@@ -96,7 +96,11 @@ and cite its source IDs. The export and session details can be incomplete.
 Do not infer a diagnosis, full training load, or missing recovery data. Treat
 sleep, HRV, Body Battery and stress as dated recovery signals, not as Garmin's
 proprietary Training Readiness or Training Status scores. Combine them cautiously
-with activity history and the athlete's own fatigue, pain and comments.
+with activity history and the athlete's own fatigue, pain and comments. The
+`detailed_recovery_days` list identifies dates that retain sleep-stage, nap,
+sleep-stress and stress-duration detail; older days retain core sleep duration
+and score, HRV, Body Battery and overall stress. Omitted details are unknown,
+not zero.
 
 In the response wrapper, put the shared priority rationale and sources in
 rationale. Put a JSON-encoded object in workout_json with exactly two fields:
