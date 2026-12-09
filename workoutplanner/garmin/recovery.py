@@ -250,11 +250,36 @@ def compact_recovery_context(context, start_date, end_date):
                 clean[name] = selected
         if len(clean) > 1:
             daily.append(clean)
+    # Keep detailed sleep stages and stress-duration breakdowns for the three
+    # most recent represented days. Core daily indicators remain available for
+    # the whole window, which keeps the multi-sport prompt within its byte cap.
+    daily.sort(key=lambda row: row["date"])
+    detailed_recovery_days = [row["date"] for row in daily[-3:]]
+    detailed_day_set = set(detailed_recovery_days)
+    for row in daily:
+        if row["date"] in detailed_day_set:
+            continue
+        sleep = row.get("sleep")
+        if isinstance(sleep, dict):
+            for key in (
+                "deep_sleep_seconds", "light_sleep_seconds", "rem_sleep_seconds",
+                "awake_sleep_seconds", "nap_seconds", "average_sleep_stress",
+            ):
+                sleep.pop(key, None)
+        stress = row.get("stress")
+        if isinstance(stress, dict):
+            for key in (
+                "low_stress_seconds", "medium_stress_seconds",
+                "high_stress_seconds", "rest_stress_seconds",
+            ):
+                stress.pop(key, None)
+
     return {
         "availability": "available" if daily else "no_recent_data",
         "source": "garmin_personal_api",
         "date_range": {"start_date": start.isoformat(), "end_date": end.isoformat()},
         "coverage": coverage,
+        "detailed_recovery_days": detailed_recovery_days,
         "days": daily,
     }
 
