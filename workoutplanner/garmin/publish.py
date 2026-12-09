@@ -124,6 +124,43 @@ def publish_batch(api: WorkoutPublisher, state_path, digest, batch, *, preview=F
     print(f"Published {len(uploaded)} managed workouts and retired the previous batch.")
 
 
+def inventory_workouts(api: WorkoutPublisher, state_path):
+    """Print a read-only inventory and distinguish journal-tracked templates."""
+    state = read_object(state_path) if state_path.exists() else {"active": {}, "pending": None}
+    active = state.get("active", {})
+    pending = state.get("pending")
+    if not isinstance(active, dict):
+        raise ValueError("Managed state has an invalid active-workout map")
+    pending_workouts = pending.get("workouts", {}) if isinstance(pending, dict) else {}
+    if not isinstance(pending_workouts, dict):
+        raise ValueError("Managed state has an invalid pending-workout map")
+
+    library = existing_workouts(api)
+    print("ID\tSPORT\tTRACKING\tNAME")
+    counts = {"active": 0, "pending": 0, "marked_untracked": 0, "unmanaged": 0}
+    for name, entries in sorted(library.items()):
+        for entry in entries:
+            workout_id = str(entry.get("workoutId") or "")
+            sport = entry.get("sportType")
+            sport_key = sport.get("sportTypeKey") if isinstance(sport, dict) else None
+            if active.get(name) == workout_id:
+                tracking = "active"
+            elif pending_workouts.get(name) == workout_id:
+                tracking = "pending"
+            elif re.match(r"^\[WP-[0-9a-f]{24}\] ", name):
+                tracking = "marked_untracked"
+            else:
+                tracking = "unmanaged"
+            counts[tracking] += 1
+            print(f"{workout_id}\t{sport_key or 'unknown'}\t{tracking}\t{name}")
+    print(
+        "Inventory: {total} templates; {active} active-managed, {pending} pending, "
+        "{marked_untracked} marked-untracked, {unmanaged} unmanaged.".format(
+            total=sum(counts.values()), **counts,
+        )
+    )
+
+
 def publish(plans, *, preview=False):
     digest, batch = prepare_batch(plans)
     with upload_lock(TOKEN_DIR):
@@ -132,10 +169,21 @@ def publish(plans, *, preview=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run_dir", type=Path, help="saved planner run directory to publish or retry")
+    parser.add_argument("run_dir", type=Path, nargs="?", help="saved planner run directory to publish or retry")
     parser.add_argument("--preview", action="store_true", help="inspect Garmin and report proposed changes")
+    parser.add_argument("--inventory", action="store_true",
+                        help="list Garmin workout templates and whether this tool tracks them")
     args = parser.parse_args(argv)
+    if args.inventory:
+        if args.run_dir is not None or args.preview:
+            parser.error("--inventory cannot be combined with a run directory or --preview")
+    elif args.run_dir is None:
+        parser.error("a saved run directory is required unless --inventory is used")
     try:
+        if args.inventory:
+            with upload_lock(TOKEN_DIR):
+                inventory_workouts(open_workout_publisher(), STATE)
+            return 0
         profiles = read_object(args.run_dir / "batch.json")["profiles"]
         if not isinstance(profiles, list) or not all(
             isinstance(name, str) and re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", name) for name in profiles
