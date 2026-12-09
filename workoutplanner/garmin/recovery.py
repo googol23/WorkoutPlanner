@@ -266,6 +266,8 @@ def compact_recovery_context(context, start_date, end_date):
                 "awake_sleep_seconds", "nap_seconds", "average_sleep_stress",
             ):
                 sleep.pop(key, None)
+            if not sleep:
+                row.pop("sleep", None)
         stress = row.get("stress")
         if isinstance(stress, dict):
             for key in (
@@ -273,6 +275,8 @@ def compact_recovery_context(context, start_date, end_date):
                 "high_stress_seconds", "rest_stress_seconds",
             ):
                 stress.pop(key, None)
+            if not stress:
+                row.pop("stress", None)
 
     return {
         "availability": "available" if daily else "no_recent_data",
