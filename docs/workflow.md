@@ -189,7 +189,13 @@ stores their Garmin IDs in `~/.garminconnect/workoutplanner-managed.json`.
 Keep that file locally. Only templates recorded by this feature are eligible
 for cleanup. The uploader verifies the stored signed name against Garmin
 before deleting and does not infer ownership from old unmarked uploads.
-The first publish establishes the tracked batch.
+The first publish establishes the tracked batch. Inspect the current
+Garmin template library with
+`.venv/bin/python -m workoutplanner.garmin.publish --inventory`. This is a
+read-only listing that marks journal-tracked templates separately from older
+unmanaged uploads. Managed publishing retires only templates in the local
+WorkoutPlanner journal; it never deletes an unmarked Garmin workout based only
+on its sport or name. Review legacy duplicates manually before removing them.
 
 If a write fails, inspect Garmin Connect and retry the **same saved run**
 with the publish command above. The journal records partial progress and the
