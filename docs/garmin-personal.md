@@ -186,10 +186,14 @@ are not listed as supported operations in Garmin's published Personal API
 reference. This diagnostic does not change activity exports or generate plans.
 
 Normal Personal API activity sync also adds a compact top-level `recovery_context`
-for the latest 14 calendar days. It keeps sleep duration and score, HRV
-nightly/weekly averages and status, daily Body Battery charge/drain, and
-summary stress level/durations. The raw daily responses, sleep insights,
-respiration fields and Body Battery time series are not put in the export or
-prompt. The weekly prompt filters this context to its lookback window and
-labels missing or unavailable endpoints; it does not represent it as Garmin
-Training Readiness or Training Status.
+for the latest 14 calendar days. The local export keeps sleep duration, stages,
+score and qualifier; HRV averages, status and baselines; daily Body Battery
+charge/drain; and stress level and durations. The weekly prompt retains core
+sleep duration/score, HRV, Body Battery and overall stress across the full
+lookback. To control prompt size, sleep-stage/nap/sleep-stress and stress-duration
+detail is retained only for the three latest dates that contain recovery data;
+those dates are listed in `detailed_recovery_days`. The raw daily responses,
+sleep insights, respiration fields and Body Battery time series are not put in
+the export or prompt. Missing or omitted metrics remain unknown, not zero. The
+prompt does not represent these signals as Garmin Training Readiness or
+Training Status.
