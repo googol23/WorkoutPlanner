@@ -50,6 +50,11 @@ samples stay local. This is partial history and missing values are unknown.
 
 The generator submits the prompt through an ephemeral `codex exec` session
 using ChatGPT sign-in. It needs network access and available account allowance.
+To limit prompt size, the prompt carries concise sport rules, output contracts,
+and a citation index of source IDs, titles and paper URLs. Full study summaries,
+populations, limitations and planning notes remain in the
+[WorkoutPlanner evidence registers](../skills/workout-planner/references/). The
+prompt includes direct GitHub links to the relevant registers for review.
 It saves the rationale beside the workout as `<output>.rationale.txt` and
 writes a validated workout JSON only when the response contains a plan. Review the output for training suitability, schedule
 and equipment. Exercise catalog resolution is checked by WorkoutPlanner's local encoder before the workout is saved.
